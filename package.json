@@ -87,7 +87,7 @@
     "node": ">=24.0.0"
   },
   "dependencies": {
-    "jimp": "^1.6.1",
+    "jimp": "^2.2.0",
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
