@@ -25,7 +25,7 @@ jobs:
       - name: 🟢 Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
 
       - name: 📦 Install
@@ -41,7 +41,7 @@ jobs:
         run: npm run lint
 
   build:
-    name: Build (Node 24)
+    name: Build (Node 26)
     runs-on: ubuntu-latest
     steps:
       # fetch-depth: 0 dibutuhkan agar gate deploy bisa `git diff` ke commit `before`
@@ -53,7 +53,7 @@ jobs:
       - name: 🟢 Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
 
       - name: 📦 Install
@@ -189,7 +189,7 @@ jobs:
       - name: 🟢 Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
 
       # Dependensi production (yang benar-benar terpublish ke konsumen npm)
