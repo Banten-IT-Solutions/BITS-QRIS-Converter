@@ -201,8 +201,8 @@ jobs:
       # `node_modules/npm/node_modules/tar` dari bundled npm. Begitu path itu
       # hilang, pengecualian tidak lagi berlaku. Path tar lain, semua high
       # lainnya, dan seluruh critical tetap menggagalkan CI.
-      - name: 🔐 Audit high+
-        run: node scripts/audit-high-policy.mjs
-
       - name: 🧪 Test audit policy
         run: node --test scripts/audit-high-policy.test.mjs
+
+      - name: 🔐 Audit high+
+        run: node scripts/audit-high-policy.mjs
