@@ -4,26 +4,26 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host",
+    "dev": "cf dev",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "wrangler deploy",
-    "cf-typegen": "wrangler types",
+    "deploy": "cf deploy",
+    "cf-typegen": "cf workers types",
     "check": "tsc --noEmit"
   },
   "dependencies": {
     "bits-qris": "file:../..",
-    "hono": "^5.0.1",
+    "hono": "^5.0.5",
     "jsqr": "^1.4.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^2.2.3",
+    "@jridgewell/source-map": "^0.3.11",
     "@types/node": "^26.6.2",
+    "cf": "^1.4.0",
+    "jsonpointer": "^5.0.1",
     "typescript": "^6.0.3",
     "vite": "^8.4.6",
-    "vite-plugin-pwa": "^2.0.0",
-    "wrangler": "^4.177.0",
-    "@jridgewell/source-map": "^0.3.11",
-    "jsonpointer": "^5.0.1"
+    "vite-plugin-pwa": "^2.0.0"
   }
 }

@@ -37,11 +37,15 @@ npm run deploy --workspace=@bits/web # → qris.bits.co.id
 
 ## ☁️ Deploy Cloudflare
 
-| Langkah       | Perintah                                                        |
-| ------------- | --------------------------------------------------------------- |
-| **1. Login**  | `wrangler login`                                                |
-| **2. Deploy** | `npm run deploy --workspace=@bits/web` → `qris.bits.co.id`      |
-| **3. Config** | `compatibility_date = "2026-08-31"` di `wrangler.jsonc` (sudah) |
+| Langkah       | Perintah                                                                            |
+| ------------- | ----------------------------------------------------------------------------------- |
+| **1. Login**  | `npx cf auth login`                                                                 |
+| **2. Build**  | `npm run build --workspace=@bits/web`                                               |
+| **3. Deploy** | `npx cf deploy --prebuilt` → `qris.bits.co.id`                                      |
+| **4. Config** | `cloudflare.config.ts`; Vite menentukan output assets, config mengatur SPA fallback |
+
+Tidak ada `assets.directory` di `cloudflare.config.ts`: directory berasal
+dari output Vite dan dicatat pada Cloudflare Build Output.
 
 ---
 
