@@ -61,7 +61,11 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lockfile-preview-${{ github.event.pull_request.number }}-${{ github.sha }}
-          path: .
+          path: .ci-lockfile
+
+      - name: Verify generated lock matches committed lock
+        if: github.event_name == 'pull_request'
+        run: cmp package-lock.json .ci-lockfile/package-lock.json
 
       - name: 📦 Install
         run: npm ci
@@ -98,7 +102,11 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lockfile-preview-${{ github.event.pull_request.number }}-${{ github.sha }}
-          path: .
+          path: .ci-lockfile
+
+      - name: Verify generated lock matches committed lock
+        if: github.event_name == 'pull_request'
+        run: cmp package-lock.json .ci-lockfile/package-lock.json
 
       - name: 📦 Install
         run: npm ci
@@ -243,7 +251,11 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lockfile-preview-${{ github.event.pull_request.number }}-${{ github.sha }}
-          path: .
+          path: .ci-lockfile
+
+      - name: Verify generated lock matches committed lock
+        if: github.event_name == 'pull_request'
+        run: cmp package-lock.json .ci-lockfile/package-lock.json
 
       # Dependensi production (yang benar-benar terpublish ke konsumen npm)
       # wajib bebas kerentanan moderate ke atas.
