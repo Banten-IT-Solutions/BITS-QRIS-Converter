@@ -1,0 +1,36 @@
+name: 🧹 Cleanup Workflow Runs
+
+on:
+  schedule:
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+    inputs:
+      retention_days:
+        description: 'Delete completed workflow runs older than this many days'
+        required: true
+        default: '3'
+        type: string
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: cleanup-workflow-runs
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RETENTION_DAYS: ${{ inputs.retention_days || '3' }}
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 🧹 Cleanup old workflow runs
+        run: bash scripts/cleanup-old-workflow-runs.sh
