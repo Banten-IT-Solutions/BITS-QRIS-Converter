@@ -129,5 +129,8 @@
   "funding": {
     "type": "saweria",
     "url": "https://saweria.co/bantenitsolutions"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.1"
   }
 }
