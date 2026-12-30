@@ -10,7 +10,7 @@ export default defineConfig({
       enabled: true,
     },
     assets: {
-      // The Vite plugin writes client assets to dist/client and supplies the generated directory.
+      // Vite determines the asset files; cf config only controls their routing.
       notFoundHandling: 'single-page-application',
     },
     domains: ['qris.bits.co.id'],
