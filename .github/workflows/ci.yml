@@ -63,7 +63,11 @@ jobs:
         run: npm run build
 
       - name: 🌐 Build web
-        run: npm run build --workspace=@bits/web
+        working-directory: apps/web
+        run: npx cf build
+
+      - name: 🧾 Generate Cloudflare types
+        run: npm run cf-typegen --workspace=@bits/web
 
       # web tsc butuh dist/ (resolve `bits-qris/*`) — makanya di sini, bukan di job Lint
       - name: 🔍 Types web
@@ -77,6 +81,8 @@ jobs:
           test -f dist/assets/images/qris-receipt-template.png
           test -f apps/web/dist/client/index.html
           test -f apps/web/dist/client/sw.js
+          test -f apps/web/.cloudflare/output/v1/config.json
+          test -f apps/web/.cloudflare/output/v1/workers/default/assets/index.html
           echo "✅ Build artifacts ok"
 
       - name: 🖥️ CLI
@@ -148,9 +154,11 @@ jobs:
           path: |
             dist/
             apps/web/dist/
+            apps/web/.cloudflare/output/
             should-deploy
           retention-days: 1
           if-no-files-found: error
+          include-hidden-files: true
 
   security:
     name: Security Audit
