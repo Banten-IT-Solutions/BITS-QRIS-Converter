@@ -41,6 +41,8 @@ jobs:
           retention-days: 1
   lint-and-typecheck:
     name: Lint & Typecheck
+    needs: lockfile-preview
+    if: always() && (github.event_name != 'pull_request' || needs.lockfile-preview.result == 'success')
     runs-on: ubuntu-latest # ubuntu-latest migrasi ke Ubuntu 26 pada 2026-10-19 — pantau CI pada tanggal itu
     steps:
       - name: 📥 Checkout
@@ -51,6 +53,13 @@ jobs:
         with:
           node-version: 26.13
           cache: npm
+
+      - name: 📥 Use generated PR lockfile
+        if: github.event_name == 'pull_request'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lockfile-preview-${{ github.event.pull_request.number }}-${{ github.sha }}
+          path: .
 
       - name: 📦 Install
         run: npm ci
@@ -66,6 +75,8 @@ jobs:
 
   build:
     name: Build (Node 26.13+)
+    needs: lockfile-preview
+    if: always() && (github.event_name != 'pull_request' || needs.lockfile-preview.result == 'success')
     runs-on: ubuntu-latest
     steps:
       # fetch-depth: 0 dibutuhkan agar gate deploy bisa `git diff` ke commit `before`
@@ -80,6 +91,13 @@ jobs:
           node-version: 26.13
           cache: npm
 
+      - name: 📥 Use generated PR lockfile
+        if: github.event_name == 'pull_request'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lockfile-preview-${{ github.event.pull_request.number }}-${{ github.sha }}
+          path: .
+
       - name: 📦 Install
         run: npm ci
 
@@ -87,7 +105,11 @@ jobs:
         run: npm run build
 
       - name: 🌐 Build web
-        run: npm run build --workspace=@bits/web
+        working-directory: apps/web
+        run: npx cf build
+
+      - name: 🧾 Generate Cloudflare types
+        run: npm run cf-typegen --workspace=@bits/web
 
       # web tsc butuh dist/ (resolve `bits-qris/*`) — makanya di sini, bukan di job Lint
       - name: 🔍 Types web
@@ -95,12 +117,22 @@ jobs:
 
       - name: ✅ Verify
         run: |
-          test -f dist/cjs/index.js
-          test -f dist/esm/index.js
-          test -f dist/esm/package.json
-          test -f dist/assets/images/qris-receipt-template.png
-          test -f apps/web/dist/client/index.html
-          test -f apps/web/dist/client/sw.js
+          for file in \
+            dist/cjs/index.js \
+            dist/esm/index.js \
+            dist/esm/package.json \
+            dist/assets/images/qris-receipt-template.png \
+            apps/web/.cloudflare/output/v1/config.json \
+            apps/web/.cloudflare/output/v1/workers/default/worker.config.json \
+            apps/web/.cloudflare/output/v1/workers/default/bundle/index.js \
+            apps/web/.cloudflare/output/v1/workers/default/assets/index.html \
+            apps/web/.cloudflare/output/v1/workers/default/assets/sw.js; do
+            if [ ! -f "$file" ]; then
+              echo "Missing required build artifact: $file" >&2
+              find apps/web/.cloudflare/output -maxdepth 5 -type f -print 2>/dev/null || true
+              exit 1
+            fi
+          done
           echo "✅ Build artifacts ok"
 
       - name: 🖥️ CLI
@@ -170,14 +202,29 @@ jobs:
         with:
           name: build-dist
           path: |
-            dist/
-            apps/web/dist/
+            apps/web/.cloudflare/output/
             should-deploy
           retention-days: 1
           if-no-files-found: error
+          include-hidden-files: true
+
+      # PR build output is for review only: different name and no deploy guard.
+      - name: 📦 Upload QA artifact (PR only)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-build-dist-${{ github.event.pull_request.number }}-${{ github.sha }}
+          path: |
+            dist/
+            apps/web/.cloudflare/output/
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: true
 
   security:
     name: Security Audit
+    needs: lockfile-preview
+    if: always() && (github.event_name != 'pull_request' || needs.lockfile-preview.result == 'success')
     runs-on: ubuntu-latest
     steps:
       - name: 📥 Checkout
@@ -188,6 +235,13 @@ jobs:
         with:
           node-version: 26.13
           cache: npm
+
+      - name: 📥 Use generated PR lockfile
+        if: github.event_name == 'pull_request'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lockfile-preview-${{ github.event.pull_request.number }}-${{ github.sha }}
+          path: .
 
       # Dependensi production (yang benar-benar terpublish ke konsumen npm)
       # wajib bebas kerentanan moderate ke atas.
