@@ -75,14 +75,22 @@ jobs:
 
       - name: ✅ Verify
         run: |
-          test -f dist/cjs/index.js
-          test -f dist/esm/index.js
-          test -f dist/esm/package.json
-          test -f dist/assets/images/qris-receipt-template.png
-          test -f apps/web/dist/client/index.html
-          test -f apps/web/dist/client/sw.js
-          test -f apps/web/.cloudflare/output/v1/config.json
-          test -f apps/web/.cloudflare/output/v1/workers/default/assets/index.html
+          for file in \
+            dist/cjs/index.js \
+            dist/esm/index.js \
+            dist/esm/package.json \
+            dist/assets/images/qris-receipt-template.png \
+            apps/web/.cloudflare/output/v1/config.json \
+            apps/web/.cloudflare/output/v1/workers/default/worker.config.json \
+            apps/web/.cloudflare/output/v1/workers/default/bundle/index.js \
+            apps/web/.cloudflare/output/v1/workers/default/assets/index.html \
+            apps/web/.cloudflare/output/v1/workers/default/assets/sw.js; do
+            if [ ! -f "$file" ]; then
+              echo "Missing required build artifact: $file" >&2
+              find apps/web/.cloudflare/output -maxdepth 5 -type f -print 2>/dev/null || true
+              exit 1
+            fi
+          done
           echo "✅ Build artifacts ok"
 
       - name: 🖥️ CLI
@@ -152,8 +160,6 @@ jobs:
         with:
           name: build-dist
           path: |
-            dist/
-            apps/web/dist/
             apps/web/.cloudflare/output/
             should-deploy
           retention-days: 1
