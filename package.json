@@ -1,7 +1,7 @@
 {
   "name": "bits-qris",
   "version": "3.0.0",
-  "description": "QRIS Static → Dynamic converter — parse, validate, convert + cetak gambar struk. Hybrid terbaik: Core TLV presisi + Cetak Struk siap print.",
+  "description": "QRIS Static \u2192 Dynamic converter \u2014 parse, validate, convert + cetak gambar struk. Hybrid terbaik: Core TLV presisi + Cetak Struk siap print.",
   "type": "commonjs",
   "sideEffects": false,
   "main": "./dist/cjs/index.js",
@@ -84,7 +84,7 @@
   },
   "homepage": "https://bits.co.id",
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=26.13.0"
   },
   "dependencies": {
     "jimp": "^2.2.0",
@@ -94,10 +94,10 @@
     "@commitlint/cli": "^21.2.2",
     "@commitlint/config-conventional": "^21.2.2",
     "@eslint/js": "^10.0.1",
-    "@semantic-release/changelog": "^7.0.0",
+    "@semantic-release/changelog": "^8.0.0",
     "@semantic-release/git": "^11.0.1",
     "@semantic-release/github": "^13.0.0",
-    "@semantic-release/npm": "^13.1.5",
+    "@semantic-release/npm": "^14.0.1",
     "@types/node": "^26.6.2",
     "@types/qrcode": "^1.5.6",
     "conventional-changelog-conventionalcommits": "^8.0.0",
@@ -105,7 +105,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^17.4.1",
     "prettier": "^3.9.6",
-    "semantic-release": "^26.0.1",
+    "semantic-release": "^26.0.3",
     "tsx": "^4.23.13",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.69.0"
