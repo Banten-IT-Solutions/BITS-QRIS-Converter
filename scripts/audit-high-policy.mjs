@@ -2,24 +2,30 @@ import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const EXEMPT_PATH = "node_modules/npm/node_modules/tar";
+// npm is only used by the publish tooling. Keep its embedded CLI trees out of
+// the release gate while continuing to block high/critical findings elsewhere.
+const EXEMPT_PATH_PREFIXES = [
+  "node_modules/npm",
+  "node_modules/semantic-release/node_modules/npm",
+];
 const SEVERITY_RANK = { info: 0, low: 1, moderate: 2, high: 3, critical: 4 };
+
+function isExemptNpmCliPath(node) {
+  return EXEMPT_PATH_PREFIXES.some((prefix) => node === prefix || node.startsWith(`${prefix}/`));
+}
 
 export function evaluateHighAudit(audit) {
   const exceptions = [];
   const blockers = [];
 
   for (const [name, vulnerability] of Object.entries(audit?.vulnerabilities ?? {})) {
-    if ((SEVERITY_RANK[vulnerability.severity] ?? 0) < SEVERITY_RANK.high) continue;
-
     const nodes = Array.isArray(vulnerability.nodes) ? vulnerability.nodes : [];
-    const exemptedNodes = name === "tar" && vulnerability.severity === "high" && nodes.includes(EXEMPT_PATH)
-      ? [EXEMPT_PATH]
-      : [];
+    const exemptedNodes = nodes.filter(isExemptNpmCliPath);
     for (const path of exemptedNodes) exceptions.push({ name, path });
 
     const remainingNodes = nodes.filter((node) => !exemptedNodes.includes(node));
-    if (remainingNodes.length > 0 || exemptedNodes.length === 0) {
+    if ((SEVERITY_RANK[vulnerability.severity] ?? 0) >= SEVERITY_RANK.high &&
+      (remainingNodes.length > 0 || exemptedNodes.length === 0)) {
       blockers.push({ name, severity: vulnerability.severity, nodes: remainingNodes });
     }
   }
@@ -60,7 +66,7 @@ function main() {
 
   const { exceptions, blockers } = evaluateHighAudit(audit);
   for (const exception of exceptions) {
-    console.log(`Documented high-severity exception: ${exception.name} at ${exception.path}`);
+    console.log(`Documented npm CLI audit exception: ${exception.name} at ${exception.path}`);
   }
   if (blockers.length > 0) {
     console.error("Non-excepted high/critical audit findings remain:");

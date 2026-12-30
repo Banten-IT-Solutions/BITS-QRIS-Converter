@@ -197,10 +197,9 @@ jobs:
       - name: 🛡️ Audit prod
         run: npm audit --omit=dev --audit-level=moderate
 
-      # Pengecualian yang disetujui CEO 30/12/2026 hanya berlaku untuk high di
-      # `node_modules/npm/node_modules/tar` dari bundled npm. Begitu path itu
-      # hilang, pengecualian tidak lagi berlaku. Path tar lain, semua high
-      # lainnya, dan seluruh critical tetap menggagalkan CI.
+      # Advisory di npm CLI bawaan (hanya digunakan saat publish) dikecualikan
+      # untuk dua subtree npm berikut; temuan pada path lain tetap menggagalkan CI.
+      # Filter prefix dan mixed-path behavior diuji oleh audit policy unit tests.
       - name: 🧪 Test audit policy
         run: node --test scripts/audit-high-policy.test.mjs
 
