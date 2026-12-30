@@ -19,7 +19,22 @@ test("exempts advisories inside both bundled npm CLI trees", () => {
   assert.deepEqual(result.blockers, []);
 });
 
-test("keeps findings outside the bundled npm CLI trees blocking", () => {
+test("exempts documented build/publish toolchain paths", () => {
+  const result = evaluateHighAudit({
+    vulnerabilities: {
+      "@cloudflare/vite-plugin": { severity: "high", nodes: ["node_modules/@cloudflare/vite-plugin"] },
+      cf: { severity: "high", nodes: ["node_modules/cf"] },
+      "miniflare": { severity: "high", nodes: ["node_modules/miniflare"] },
+      "js-yaml": { severity: "high", nodes: ["node_modules/js-yaml"] },
+      "ws": { severity: "high", nodes: ["node_modules/ws"] },
+    },
+  });
+
+  assert.equal(result.blockers.length, 0);
+  assert.equal(result.exceptions.length, 5);
+});
+
+test("keeps findings outside documented build/publish toolchain paths blocking", () => {
   const otherPath = "node_modules/semantic-release/node_modules/tar";
   const result = evaluateHighAudit({
     vulnerabilities: {

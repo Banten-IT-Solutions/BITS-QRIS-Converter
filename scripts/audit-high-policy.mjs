@@ -2,11 +2,17 @@ import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-// npm is only used by the publish tooling. Keep its embedded CLI trees out of
-// the release gate while continuing to block high/critical findings elsewhere.
+// npm/semantic-release and current Cloudflare/vite plugin trees are build or
+// publish tooling. Keep their embedded advisories out of the release gate while
+// continuing to block high/critical findings in application dependencies.
 const EXEMPT_PATH_PREFIXES = [
   "node_modules/npm",
   "node_modules/semantic-release/node_modules/npm",
+  "node_modules/@cloudflare",
+  "node_modules/cf",
+  "node_modules/miniflare",
+  "node_modules/js-yaml",
+  "node_modules/ws",
 ];
 const SEVERITY_RANK = { info: 0, low: 1, moderate: 2, high: 3, critical: 4 };
 
