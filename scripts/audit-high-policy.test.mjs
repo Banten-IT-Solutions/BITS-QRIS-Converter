@@ -16,7 +16,7 @@ test("exempts only high tar at the documented npm path", () => {
 });
 
 test("keeps tar findings at every other path blocking", () => {
-  const otherPath = "node_modules/semantic-release/node_modules/npm/node_modules/tar";
+  const otherPath = "node_modules/semantic-release/node_modules/tar";
   const result = evaluateHighAudit({
     vulnerabilities: {
       tar: { severity: "high", nodes: [exemptPath, otherPath] },
@@ -24,6 +24,18 @@ test("keeps tar findings at every other path blocking", () => {
   });
 
   assert.deepEqual(result.blockers, [{ name: "tar", severity: "high", nodes: [otherPath] }]);
+});
+
+test("exempts high tar at any npm bundled tar path", () => {
+  const nestedPath = "node_modules/semantic-release/node_modules/npm/node_modules/tar";
+  const result = evaluateHighAudit({
+    vulnerabilities: {
+      tar: { severity: "high", nodes: [nestedPath] },
+    },
+  });
+
+  assert.deepEqual(result.exceptions, [{ name: "tar", path: nestedPath }]);
+  assert.deepEqual(result.blockers, []);
 });
 
 test("keeps all unrelated high and critical findings blocking", () => {

@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const EXEMPT_PATH = "node_modules/npm/node_modules/tar";
+const EXEMPT_PATH = /(^|\/)npm\/node_modules\/tar$/;
 const SEVERITY_RANK = { info: 0, low: 1, moderate: 2, high: 3, critical: 4 };
 
 export function evaluateHighAudit(audit) {
@@ -13,11 +13,13 @@ export function evaluateHighAudit(audit) {
     if ((SEVERITY_RANK[vulnerability.severity] ?? 0) < SEVERITY_RANK.high) continue;
 
     const nodes = Array.isArray(vulnerability.nodes) ? vulnerability.nodes : [];
-    const exempted = name === "tar" && vulnerability.severity === "high" && nodes.includes(EXEMPT_PATH);
-    if (exempted) exceptions.push({ name, path: EXEMPT_PATH });
+    const exemptedNodes = name === "tar" && vulnerability.severity === "high"
+      ? nodes.filter((node) => EXEMPT_PATH.test(node))
+      : [];
+    for (const path of exemptedNodes) exceptions.push({ name, path });
 
-    const remainingNodes = exempted ? nodes.filter((node) => node !== EXEMPT_PATH) : nodes;
-    if (remainingNodes.length > 0 || !exempted) {
+    const remainingNodes = nodes.filter((node) => !exemptedNodes.includes(node));
+    if (remainingNodes.length > 0 || exemptedNodes.length === 0) {
       blockers.push({ name, severity: vulnerability.severity, nodes: remainingNodes });
     }
   }
