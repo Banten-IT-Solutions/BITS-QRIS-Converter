@@ -31,7 +31,8 @@ jobs:
       - name: Generate package lock
         run: npm install --package-lock-only --ignore-scripts
       - name: Verify lock manifest metadata
-        run: node -e "const p=require('./package.json'),l=require('./package-lock.json'); for(const k of Object.keys(p.devDependencies)){if(l.packages[''].devDependencies[k]!==p.devDependencies[k]) throw Error('lock mismatch: '+k)}"
+        run: |
+          node -e "const p=require('./package.json'),l=require('./package-lock.json'); for(const k of Object.keys(p.devDependencies)){if(l.packages[''].devDependencies[k]!==p.devDependencies[k]) throw Error('lock mismatch: '+k)}"
       - name: Upload generated lockfile
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
